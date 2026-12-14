@@ -32,6 +32,7 @@ function parseEmailProducts(raw){
  const products=[],seen=new Set();
  const promoRe=/bikepointsc\.com\.br\/promocoes\/pagina-1\/filtro\/ord_maior-preco/i;
  const ignored=/^(assunto:|de:|para:|cc:|cco:|data:|enviado:|olá\b|oi\b|bom dia\b|boa tarde\b|boa noite\b|clique aqui\b|compre agora\b|saiba mais\b|confira\b|acesse\b|bike point\b|www\.)/i;
+ const isEmailHeadline=line=>/^\d{1,2}[./-]\d{1,2}\s*[-–—]\s*/.test(line);
  const clean=s=>s.replace(/^[\s•\-–—|:]+|[\s•\-–—|:]+$/g,'').replace(/\s+/g,' ').trim();
  let pending=[];
  function flush(){
@@ -51,6 +52,9 @@ function parseEmailProducts(raw){
    pending=[];
  }
  for(const line of lines){
+   // Título do disparo: data + assunto (ex.: "15.12 - Último dia...").
+   // É um cabeçalho do e-mail, nunca um nome de produto.
+   if(isEmailHeadline(line)){flush();continue}
    if(promoRe.test(line)){flush();const u=(line.match(urlRe)||[]).find(x=>promoRe.test(x));if(u)products.push({type:'campaign',url:u,bg:''});continue}
    if(urlRe.test(line)){pending.push(line);urlRe.lastIndex=0;flush();continue}
    pending.push(line);

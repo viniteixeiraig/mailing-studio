@@ -62,7 +62,7 @@ function parseEmailProducts(raw){
  flush();
  return products;
 }
-function buildFromEmail(){
+async function buildFromEmail(){
  const raw=$('#emailSource').value.trim();
  if(!selectedModel){$('#importStatus').textContent='Escolha primeiro o modelo de produtos.';return}
  if(!raw){$('#importStatus').textContent='Cole o texto do e-mail no campo acima.';return}

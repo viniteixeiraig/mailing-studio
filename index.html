@@ -62,6 +62,17 @@ function parseEmailProducts(raw){
  flush();
  return products;
 }
+async function fetchProductImage(url){
+ try{
+  const response=await fetch('/api/product-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+  if(!response.ok)return null;
+  const data=await response.json();
+  return data&&data.source!=='not-found'?data:null;
+ }catch(error){
+  console.warn('Falha ao buscar imagem do produto:',url,error);
+  return null;
+ }
+}
 async function buildFromEmail(){
  const raw=$('#emailSource').value.trim();
  if(!selectedModel){$('#importStatus').textContent='Escolha primeiro o modelo de produtos.';return}
@@ -73,7 +84,7 @@ async function buildFromEmail(){
  sections=[];
  const products=parsed.filter(p=>p.type==='product');
  $('#importStatus').textContent='Identificando produtos e buscando fotos nas páginas da Bike Point...';
- await Promise.all(products.map(async p=>{if(!p.image&&p.url){const data=await fetchProductImage(p.url);if(data?.image)p.image=data.image;if(data?.title&&!/^Produto \\d+$/i.test(p.name))p.name=data.title;}}));
+ await Promise.all(products.map(async p=>{if(!p.image&&p.url){const data=await fetchProductImage(p.url);if(data?.image)p.image=data.image;if(data?.title&&!/^Produto \d+$/i.test(p.name))p.name=data.title;}}));
  let batch=[];
  const addBatch=()=>{if(!batch.length)return;if(selectedModel==='rect')batch.forEach(p=>sections.push({id:sid++,type:'rect',layout:'rect',bg:'',items:[p]}));else for(let i=0;i<batch.length;i+=6)sections.push({id:sid++,type:'squares',layout:'grid3',bg:'',items:batch.slice(i,i+6)});batch=[]};
  parsed.forEach(item=>{if(item.type==='campaign'){addBatch();sections.push({id:sid++,type:'campaign',bg:'',url:item.url,items:[]})}else batch.push(item)});

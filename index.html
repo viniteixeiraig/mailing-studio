@@ -122,7 +122,7 @@ function updateRectangleCta(){
  renderPreview();
 }
 ['ctaText','ctaBackground','ctaColor','ctaRadius','ctaFontSize','ctaPaddingY','ctaPaddingX'].forEach(id=>$('#'+id).addEventListener('input',updateRectangleCta));
-\n$('#mailModel').onchange=e=>{selectedModel=e.target.value;$('#emailImport').hidden=!selectedModel};
+$('#mailModel').onchange=e=>{selectedModel=e.target.value;$('#emailImport').hidden=!selectedModel};
 $('#buildEmail').onclick=buildFromEmail;
 $('#refresh').onclick=renderPreview;$('#exportAll').onclick=async()=>{const nodes=[...document.querySelectorAll('[data-export]')];for(let i=0;i<nodes.length;i++){await exportNode(nodes[i],'mailing-secao-'+(i+1));await new Promise(r=>setTimeout(r,250))}$('#status').textContent=nodes.length+' seções exportadas em PNG.'};
 renderCoverEditor();renderEditors();renderPreview();

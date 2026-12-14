@@ -71,12 +71,15 @@ function buildFromEmail(){
  const campaignCount=parsed.filter(p=>p.type==='campaign').length;
  if(!parsed.length){$('#importStatus').textContent='Não consegui identificar produtos ou banners. Cole também as linhas com os links que acompanham cada item.';return}
  sections=[];
+ const products=parsed.filter(p=>p.type==='product');
+ $('#importStatus').textContent='Identificando produtos e buscando fotos nas páginas da Bike Point...';
+ await Promise.all(products.map(async p=>{if(!p.image&&p.url){const data=await fetchProductImage(p.url);if(data?.image)p.image=data.image;if(data?.title&&!/^Produto \\d+$/i.test(p.name))p.name=data.title;}}));
  let batch=[];
  const addBatch=()=>{if(!batch.length)return;if(selectedModel==='rect')batch.forEach(p=>sections.push({id:sid++,type:'rect',layout:'rect',bg:'',items:[p]}));else for(let i=0;i<batch.length;i+=6)sections.push({id:sid++,type:'squares',layout:'grid3',bg:'',items:batch.slice(i,i+6)});batch=[]};
  parsed.forEach(item=>{if(item.type==='campaign'){addBatch();sections.push({id:sid++,type:'campaign',bg:'',url:item.url,items:[]})}else batch.push(item)});
  addBatch();
  renderEditors();renderPreview();
- $('#importStatus').textContent=productCount+' produto(s) e '+campaignCount+' banner(s) identificados automaticamente. Revise as imagens e os nomes.';
+ const imageCount=products.filter(p=>p.image).length;$('#importStatus').textContent=productCount+' produto(s) e '+campaignCount+' banner(s) identificados. '+imageCount+' foto(s) encontrada(s) automaticamente; as demais podem ser adicionadas manualmente.';
 }
 $('#mailModel').onchange=e=>{selectedModel=e.target.value;$('#emailImport').hidden=!selectedModel};
 $('#buildEmail').onclick=buildFromEmail;
